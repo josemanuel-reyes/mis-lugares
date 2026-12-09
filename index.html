@@ -1,80 +1,62 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mis lugares cerca</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis lugares cerca</title>
 <style>
-:root{--tinta:#14122b;--fondo:#fff6df;--azul:#1438c9;--rojo:#c4123c;--verde:#0b6b45}
-*{box-sizing:border-box}
-html{font-size:22px}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.5}
-header{background:var(--tinta);color:#ffd23f;padding:.7rem 1rem;text-align:center}
-h1{font-size:1.2rem;margin:0}
+body{margin:0;font:22px system-ui,sans-serif;background:#fff6df;color:#14122b}
+header{background:#14122b;color:#ffd23f;padding:.7rem;text-align:center;font-weight:700}
 main{max-width:36rem;margin:auto;padding:1rem}
-.pregunta{font-size:1.4rem;text-align:center;margin:.5rem 0 1.2rem}
-button,a.boton{font:inherit;font-weight:700;border-radius:.8rem;border:3px solid var(--tinta);cursor:pointer;min-height:3rem;padding:.6rem 1rem;background:#fff;color:var(--tinta)}
-button:focus-visible,a:focus-visible{outline:5px solid #ff9f1c;outline-offset:3px}
-.grande{display:block;width:100%;font-size:1.6rem;min-height:6rem;margin:0 0 1.2rem;color:#fff;box-shadow:0 6px 0 var(--tinta)}
-#farmacia{background:var(--verde)}
-#salud{background:var(--rojo)}
-#banco{background:var(--azul)}
-#estado{font-weight:700;font-size:1.1rem}
-.lugar{background:#fff;border:3px solid var(--tinta);border-radius:.8rem;padding:1rem;margin-bottom:1rem}
-.lugar b{font-size:1.2rem;display:block}
-.lugar a.boton{display:block;text-align:center;text-decoration:none;margin-top:.7rem;background:#ffd23f}
-.aviso{font-size:.85rem;text-align:center;padding:1rem;max-width:36rem;margin:auto}
+button,a.b{font:inherit;font-weight:700;border-radius:.8rem;border:3px solid #14122b;min-height:3rem;padding:.6rem 1rem;background:#fff;color:#14122b}
+.g{display:block;width:100%;font-size:1.6rem;min-height:6rem;margin:0 0 1.2rem;color:#fff;box-shadow:0 6px 0 #14122b}
+.l{background:#fff;border:3px solid #14122b;border-radius:.8rem;padding:1rem;margin-bottom:1rem}
+.l a.b{display:block;text-align:center;text-decoration:none;margin-top:.7rem;background:#ffd23f}
 [hidden]{display:none!important}
-</style>
-</head>
-<body>
-<header><h1>📍 Mis lugares cerca</h1></header>
+</style></head><body>
+<header>📍 Mis lugares cerca</header>
 <main>
-  <button id="volver" hidden>⬅ Volver</button>
-  <section id="inicio">
-    <h2 class="pregunta">¿Qué busca?</h2>
-    <button id="farmacia" class="grande">💊 FARMACIA</button>
-    <button id="salud" class="grande">🏥 MÉDICO</button>
-    <button id="banco" class="grande">🏦 BANCO</button>
-  </section>
-  <p id="estado" role="status"></p>
-  <section id="salida"></section>
+<button id="volver" hidden>⬅ Volver</button>
+<section id="inicio">
+<h2 style="text-align:center">¿Qué busca?</h2>
+<button id="farmacia" class="g" style="background:#0b6b45">💊 FARMACIA</button>
+<button id="salud" class="g" style="background:#c4123c">🏥 MÉDICO</button>
+<button id="banco" class="g" style="background:#1438c9">🏦 BANCO</button>
+</section>
+<p id="estado" role="status" style="font-weight:700"></p>
+<section id="salida"></section>
 </main>
-<p class="aviso">Datos de OpenStreetMap, hechos por voluntarios. Pueden estar desfasados: llame antes de ir. Ante una urgencia, llame al 112.</p>
-
+<p style="font-size:.85rem;text-align:center;padding:1rem">Datos de OpenStreetMap, hechos por voluntarios. Pueden estar desfasados: llame antes de ir. Ante una urgencia, llame al 112.</p>
 <script>
-const $ = id => document.getElementById(id);
-const RADIO = 2000;   // metros
-
-const TIPOS = {
-  farmacia: { nombre: 'farmacias', filtros: ['amenity=pharmacy'] },
-  salud:    { nombre: 'centros médicos', filtros: ['amenity=hospital', 'amenity=clinic', 'amenity=doctors'] },
-  banco:    { nombre: 'bancos', filtros: ['amenity=bank'] },
-};
-
-const nuevo = (tag, texto, clase) => {
-  const e = document.createElement(tag);
-  if (texto) e.textContent = texto;
-  if (clase) e.className = clase;
-  return e;
-};
-
-// Distancia en metros entre dos puntos (fórmula de Haversine).
-function distancia(a, b, c, d) {
-  const r = x => x * Math.PI / 180, R = 6371000;
-  const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-
-const metros = m => m < 1000 ? 'a ' + Math.round(m / 10) * 10 + ' metros' : 'a ' + (m / 1000).toFixed(1).replace('.', ',') + ' km';
-const minutos = m => Math.max(1, Math.round(m / 70));   // andando, ~4 km/h en línea recta
-
-function posicion() {
-  return new Promise((ok, mal) => {
-    if (!navigator.geolocation) return mal({ code: 0 });
-    navigator.geolocation.getCurrentPosition(ok, mal, { enableHighAccuracy: true, timeout: 15000 });
-  });
-}
-
-async function lugares(tipo, lat, lon) {
-  const q = TIPOS[tipo].fi
+const $=id=>document.getElementById(id);
+const T={farmacia:['farmacias','pharmacy'],salud:['centros médicos','hospital','clinic','doctors'],banco:['bancos','bank']};
+const nuevo=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
+const metros=m=>m<1000?'a '+Math.round(m/10)*10+' metros':'a '+(m/1000).toFixed(1).replace('.',',')+' km';
+const gps=()=>new Promise((ok,mal)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,mal,{enableHighAccuracy:true,timeout:15000}):mal({code:0}));
+async function lugares(tipo,lat,lon){
+const q=T[tipo].slice(1).map(v=>`nwr["amenity"="${v}"](around:2000,${lat},${lon});`).join('');
+const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(`[out:json][timeout:20];(${q});out center 40;`),signal:AbortSignal.timeout(25000)});
+if(!r.ok)throw new Error('HTTP '+r.status);
+return((await r.json()).elements??[]).map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
+return la==null||lo==null?null:{n:e.tags?.name||'Sin nombre',la,lo,tel:e.tags?.phone||e.tags?.['contact:phone'],h:e.tags?.opening_hours,m:dist(lat,lon,la,lo)}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+let turno=0;
+function inicio(){turno++;$('inicio').hidden=false;$('volver').hidden=true;$('estado').textContent='';$('salida').replaceChildren()}
+async function buscar(tipo){
+const mio=++turno;$('inicio').hidden=true;$('volver').hidden=false;$('salida').replaceChildren();
+$('estado').textContent='Buscando dónde está usted…';let paso='gps';
+try{
+const{coords}=await gps();if(mio!==turno)return;
+paso='red';$('estado').textContent='Buscando '+T[tipo][0]+' cerca…';
+const lista=await lugares(tipo,coords.latitude,coords.longitude);if(mio!==turno)return;
+if(!lista.length){$('estado').textContent='No he encontrado '+T[tipo][0]+' a menos de 2 km. Pregunte a un vecino.';return}
+$('estado').textContent='Los más cercanos:';
+for(const l of lista){
+const c=nuevo('div','','l');
+c.append(nuevo('b',l.n),nuevo('div','🚶 '+metros(l.m)+' (unos '+Math.max(1,Math.round(l.m/70))+' min andando)'));
+if(l.h)c.append(nuevo('div','🕒 '+l.h));
+if(l.tel){const t=nuevo('a','📞 Llamar','b');t.href='tel:'+l.tel.replace(/[^\d+]/g,'');c.append(t)}
+const ir=nuevo('a','🗺 Cómo llegar','b');ir.href=`https://www.google.com/maps/dir/?api=1&destination=${l.la},${l.lo}&travelmode=walking`;ir.target='_blank';ir.rel='noopener';c.append(ir);
+$('salida').append(c)}
+}catch(e){console.error(e);if(mio!==turno)return;
+$('estado').textContent=paso==='gps'?(e.code===1?'No tengo permiso para saber dónde está. Dé permiso de ubicación en el navegador.':'No consigo saber dónde está. Salga a un sitio abierto e inténtelo de nuevo.'):'No he podido buscar. Compruebe internet y vuelva a intentarlo.'}}
+for(const t in T)$(t).onclick=()=>buscar(t);
+$('volver').onclick=inicio;
+</script>
+</body></html>
