@@ -1,62 +1,347 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis lugares cerca</title>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Prospecto</title>
 <style>
-body{margin:0;font:22px system-ui,sans-serif;background:#fff6df;color:#14122b}
-header{background:#14122b;color:#ffd23f;padding:.7rem;text-align:center;font-weight:700}
+:root{--tinta:#14122b;--fondo:#fff6df;--azul:#1438c9;--rojo:#c4123c;--verde:#0b6b45}
+*{box-sizing:border-box}
+html{font-size:22px}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.55}
+header{background:var(--tinta);color:#ffd23f;padding:.7rem 1rem;text-align:center}
+h1{font-size:1.2rem;margin:0}
+.pregunta{font-size:1.4rem;text-align:center;margin:.5rem 0 1.5rem}
+#escribir{display:block;margin:1.5rem auto 0}
 main{max-width:36rem;margin:auto;padding:1rem}
-button,a.b{font:inherit;font-weight:700;border-radius:.8rem;border:3px solid #14122b;min-height:3rem;padding:.6rem 1rem;background:#fff;color:#14122b}
-.g{display:block;width:100%;font-size:1.6rem;min-height:6rem;margin:0 0 1.2rem;color:#fff;box-shadow:0 6px 0 #14122b}
-.l{background:#fff;border:3px solid #14122b;border-radius:.8rem;padding:1rem;margin-bottom:1rem}
-.l a.b{display:block;text-align:center;text-decoration:none;margin-top:.7rem;background:#ffd23f}
+button,input,a.boton{font:inherit;border-radius:.8rem;border:3px solid var(--tinta)}
+button,a.boton{cursor:pointer;font-weight:700;min-height:3rem;padding:.6rem 1rem;background:#fff;color:var(--tinta)}
+a.boton{display:block;text-align:center;text-decoration:none;margin:.8rem 0}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:5px solid #ff9f1c;outline-offset:3px}
+.grande{display:block;width:100%;font-size:1.7rem;min-height:8rem;margin:0 0 1.5rem;color:#fff;box-shadow:0 6px 0 var(--tinta)}
+#voz{background:var(--rojo)}
+#escanear{background:var(--azul)}
+.buscar{background:var(--verde);color:#fff;width:100%;margin-top:.6rem}
+input{width:100%;min-height:3.4rem;padding:.5rem .8rem;background:#fff;color:var(--tinta)}
+label{font-weight:700;display:block;margin:1.2rem 0 .3rem}
+#estado{font-weight:700;font-size:1.1rem}
+.tarjeta{display:block;width:100%;text-align:left;margin:0 0 .8rem}
+details{background:#fff;border:3px solid var(--tinta);border-radius:.8rem;margin-bottom:.8rem}
+summary{cursor:pointer;font-weight:700;font-size:1.15rem;padding:1.3rem 1rem}
+details>div{padding:0 1rem 1rem;overflow-x:auto}
+.leer{background:#ffd23f;width:100%}
+.misma{display:block;width:100%;margin:0 0 .8rem;background:var(--verde);color:#fff}
+.aviso{background:#ffd23f;border:4px solid var(--rojo);border-radius:.8rem;padding:1rem;font-weight:700}
+footer{max-width:36rem;margin:auto;padding:1rem;text-align:center;font-size:.85rem}
+#parar{position:fixed;left:1rem;right:1rem;bottom:1rem;min-height:4.5rem;font-size:1.4rem;background:var(--rojo);color:#fff;box-shadow:0 0 0 4px #fff}
+body{padding-bottom:6rem}
 [hidden]{display:none!important}
-</style></head><body>
-<header>📍 Mis lugares cerca</header>
+</style>
+</head>
+<body>
+<header><h1>💊 Mi Prospecto</h1></header>
 <main>
-<button id="volver" hidden>⬅ Volver</button>
-<section id="inicio">
-<h2 style="text-align:center">¿Qué busca?</h2>
-<button id="farmacia" class="g" style="background:#0b6b45">💊 FARMACIA</button>
-<button id="salud" class="g" style="background:#c4123c">🏥 MÉDICO</button>
-<button id="banco" class="g" style="background:#1438c9">🏦 BANCO</button>
-</section>
-<p id="estado" role="status" style="font-weight:700"></p>
-<section id="salida"></section>
+  <button id="volver" hidden>⬅ Volver al inicio</button>
+  <section id="inicio">
+    <h2 class="pregunta">¿Qué medicina es?</h2>
+    <button id="voz" class="grande">🎤 HABLAR</button>
+    <button id="escanear" class="grande">📷 ESCANEAR CAJA</button>
+    <button id="escribir">⌨ Escribir</button>
+    <form id="form" hidden>
+      <label for="texto">Nombre de la medicina</label>
+      <input id="texto" autocomplete="off" enterkeyhint="search">
+      <button class="buscar">🔍 Buscar</button>
+    </form>
+  </section>
+  <div id="camara" hidden></div>
+  <p id="estado" role="status"></p>
+  <section id="salida"></section>
 </main>
-<p style="font-size:.85rem;text-align:center;padding:1rem">Datos de OpenStreetMap, hechos por voluntarios. Pueden estar desfasados: llame antes de ir. Ante una urgencia, llame al 112.</p>
+<footer>Si tiene dudas, pregunte en su farmacia. Datos: AEMPS.</footer>
+
+<button id="parar" hidden>⏹ Parar</button>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script>
-const $=id=>document.getElementById(id);
-const T={farmacia:['farmacias','pharmacy'],salud:['centros médicos','hospital','clinic','doctors'],banco:['bancos','bank']};
-const nuevo=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
-const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
-const metros=m=>m<1000?'a '+Math.round(m/10)*10+' metros':'a '+(m/1000).toFixed(1).replace('.',',')+' km';
-const gps=()=>new Promise((ok,mal)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,mal,{enableHighAccuracy:true,timeout:15000}):mal({code:0}));
-async function lugares(tipo,lat,lon){
-const q=T[tipo].slice(1).map(v=>`nwr["amenity"="${v}"](around:2000,${lat},${lon});`).join('');
-const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(`[out:json][timeout:20];(${q});out center 40;`),signal:AbortSignal.timeout(25000)});
-if(!r.ok)throw new Error('HTTP '+r.status);
-return((await r.json()).elements??[]).map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
-return la==null||lo==null?null:{n:e.tags?.name||'Sin nombre',la,lo,tel:e.tags?.phone||e.tags?.['contact:phone'],h:e.tags?.opening_hours,m:dist(lat,lon,la,lo)}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
-let turno=0;
-function inicio(){turno++;$('inicio').hidden=false;$('volver').hidden=true;$('estado').textContent='';$('salida').replaceChildren()}
-async function buscar(tipo){
-const mio=++turno;$('inicio').hidden=true;$('volver').hidden=false;$('salida').replaceChildren();
-$('estado').textContent='Buscando dónde está usted…';let paso='gps';
-try{
-const{coords}=await gps();if(mio!==turno)return;
-paso='red';$('estado').textContent='Buscando '+T[tipo][0]+' cerca…';
-const lista=await lugares(tipo,coords.latitude,coords.longitude);if(mio!==turno)return;
-if(!lista.length){$('estado').textContent='No he encontrado '+T[tipo][0]+' a menos de 2 km. Pregunte a un vecino.';return}
-$('estado').textContent='Los más cercanos:';
-for(const l of lista){
-const c=nuevo('div','','l');
-c.append(nuevo('b',l.n),nuevo('div','🚶 '+metros(l.m)+' (unos '+Math.max(1,Math.round(l.m/70))+' min andando)'));
-if(l.h)c.append(nuevo('div','🕒 '+l.h));
-if(l.tel){const t=nuevo('a','📞 Llamar','b');t.href='tel:'+l.tel.replace(/[^\d+]/g,'');c.append(t)}
-const ir=nuevo('a','🗺 Cómo llegar','b');ir.href=`https://www.google.com/maps/dir/?api=1&destination=${l.la},${l.lo}&travelmode=walking`;ir.target='_blank';ir.rel='noopener';c.append(ir);
-$('salida').append(c)}
-}catch(e){console.error(e);if(mio!==turno)return;
-$('estado').textContent=paso==='gps'?(e.code===1?'No tengo permiso para saber dónde está. Dé permiso de ubicación en el navegador.':'No consigo saber dónde está. Salga a un sitio abierto e inténtelo de nuevo.'):'No he podido buscar. Compruebe internet y vuelva a intentarlo.'}}
-for(const t in T)$(t).onclick=()=>buscar(t);
-$('volver').onclick=inicio;
+const API = 'https://cima.aemps.es/cima/rest/';
+const $ = id => document.getElementById(id);
+let lector = null;
+
+// Código nacional (6 cifras) a partir del código de barras, DataMatrix o lo tecleado.
+function codigoNacional(texto) {
+  const t = texto.trim().replace(/^\]d2/, '');
+  const m = t.match(/^847000(\d{6})\d$/)          // EAN-13
+    || t.match(/^\x1d?010847000(\d{6})\d/)        // DataMatrix (GTIN)
+    || t.match(/\x1d712(\d{6})/)                  // DataMatrix (campo CN español)
+    || t.match(/^(\d{6})(?:\.?\d)?$/);            // "123456" o "123456.7"
+  return m ? m[1] : null;
+}
+
+async function pedir(ruta) {
+  const r = await fetch(API + ruta, {headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(15000)});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+function nuevo(tag, texto, clase) {
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+
+// Lectura o micrófono en marcha: función que lo detiene.
+let detener = null;
+function activo(fn, alPulsar = silencio) { detener = fn; $('parar').onclick = alPulsar; $('parar').hidden = false; }
+function silencio() {
+  const fn = detener;
+  detener = null;
+  $('parar').hidden = true;
+  fn?.();
+}
+
+function pantalla(estado) {
+  silencio();
+  pararCamara();
+  $('inicio').hidden = true;
+  $('volver').hidden = false;
+  $('salida').replaceChildren();
+  $('estado').textContent = estado;
+  scrollTo(0, 0);
+}
+
+let turno = 0;   // descarta respuestas que llegan después de cambiar de pantalla
+function inicio() {
+  turno++;
+  pantalla('');
+  $('inicio').hidden = false;
+  $('volver').hidden = true;
+}
+
+async function buscar(texto) {
+  const consulta = texto.trim().replace(/[.,;]+$/, '');
+  if (!consulta) return;
+  const mio = ++turno;
+  pantalla('Buscando…');
+  try {
+    const cn = codigoNacional(consulta);
+    if (cn) {
+      const med = await pedir('medicamento?cn=' + cn);
+      if (mio !== turno) return;
+      if (med?.nregistro) return abrir(med);
+      $('estado').textContent = 'No encuentro el código ' + cn + '. Pruebe a decir el nombre.';
+      return;
+    }
+    const datos = await pedir('medicamentos?nombre=' + encodeURIComponent(consulta));
+    if (mio !== turno) return;
+    const lista = datos?.resultados ?? [];
+    if (!lista.length) { $('estado').textContent = 'No encuentro «' + consulta + '». Pruebe solo con el nombre.'; return; }
+    $('estado').textContent = lista.length > 30 ? 'Hay muchos. Diga también la dosis, o escanee la caja.' : 'Toque el que sea igual que su caja:';
+    for (const med of lista.slice(0, 30)) {
+      const b = nuevo('button', med.nombre, 'tarjeta');
+      b.onclick = () => abrir(med);
+      $('salida').append(b);
+    }
+  } catch (e) { fallo(e, mio); }
+}
+
+function fallo(e, mio) {
+  console.error(e);
+  if (mio === turno) $('estado').textContent = 'No he podido conectar. Compruebe internet y vuelva a intentarlo.';
+}
+
+// El HTML viene de fuera: solo se copian etiquetas de texto, sin atributos.
+const PERMITIDAS = /^(P|UL|OL|LI|STRONG|B|EM|I|U|BR|H[2-6]|TABLE|THEAD|TBODY|TR|TD|TH|SUP|SUB|DIV|SPAN)$/;
+function limpiar(origen, destino) {
+  for (const n of origen.childNodes) {
+    if (n.nodeType === 3) destino.append(n.textContent);
+    else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.tagName)) {
+      limpiar(n, PERMITIDAS.test(n.tagName) ? destino.appendChild(document.createElement(n.tagName)) : destino);
+    }
+  }
+}
+
+function leer(texto, boton) {
+  const repetido = boton.dataset.leyendo;
+  silencio();
+  if (repetido) return;
+  // Trozos cortos: algunos móviles cortan las locuciones largas.
+  const frases = texto.match(/[^.!?\n]{1,200}[.!?\n]?/g) ?? [];
+  const parar = () => { delete boton.dataset.leyendo; boton.textContent = '🔊 Leer en voz alta'; speechSynthesis.cancel(); };
+  const fin = () => { if (detener === parar) silencio(); };
+  boton.dataset.leyendo = '1';
+  boton.textContent = '⏹ Parar';
+  activo(parar);
+  frases.forEach((f, i) => {
+    const u = new SpeechSynthesisUtterance(f);
+    u.lang = 'es-ES';
+    u.rate = 0.9;
+    u.onerror = fin;
+    if (i === frases.length - 1) u.onend = fin;
+    speechSynthesis.speak(u);
+  });
+}
+
+// Se reconoce cada apartado por su título; lo no reconocido va a «Ver todo».
+const PREGUNTAS = [
+  [/para qu[eé] se utiliza/i, '❓ ¿Para qué sirve?'],
+  [/antes de (empezar|tomar|usar|utilizar)/i, '⚠️ Antes de tomarla'],
+  [/c[oó]mo (tomar|usar|utilizar|aplicar|se (le )?administra)/i, '🕒 ¿Cómo se toma?'],
+  [/efectos adversos/i, '🤒 Efectos no deseados'],
+  [/conservaci[oó]n/i, '📦 ¿Cómo se guarda?'],
+];
+
+async function abrir(med) {
+  const mio = ++turno;
+  pantalla('Abriendo el prospecto…');
+  try {
+    let secciones = await pedir('docSegmentado/contenido/2?nregistro=' + encodeURIComponent(med.nregistro))
+      .catch(e => { console.error(e); return null; });
+    if (mio !== turno) return;
+    secciones = Array.isArray(secciones) ? secciones.filter(s => s.contenido) : [];
+    $('estado').textContent = '';
+    $('salida').append(nuevo('h2', med.nombre));
+
+    const resto = nuevo('details'), dentro = nuevo('div');
+    resto.append(nuevo('summary', '📖 Ver todo'), dentro);
+    for (const s of secciones) {
+      const pregunta = PREGUNTAS.find(([patron]) => patron.test(s.titulo))?.[1];
+      const d = nuevo('details'), cuerpo = nuevo('div'), texto = nuevo('div');
+      limpiar(new DOMParser().parseFromString(s.contenido, 'text/html').body, texto);
+      const b = nuevo('button', '🔊 Leer en voz alta', 'leer');
+      b.onclick = () => leer(s.titulo + '.\n' + texto.innerText, b);
+      if (window.speechSynthesis) cuerpo.append(b);
+      cuerpo.append(texto);
+      d.append(nuevo('summary', pregunta || s.titulo), cuerpo);
+      (pregunta ? $('salida') : dentro).append(d);
+    }
+    if (dentro.childElementCount) $('salida').append(resto);
+
+    const misma = nuevo('button', '💊 Misma composición', 'misma');
+    misma.onclick = () => equivalentes(med);
+    $('salida').append(misma);
+
+    const doc = med.docs?.find(x => x.tipo === 2);
+    const url = doc?.urlHtml || doc?.url;
+    if (url?.startsWith('https://cima.aemps.es/')) {
+      const a = nuevo('a', '📄 Ver el prospecto oficial completo', 'boton');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      $('salida').append(a);
+    }
+    if (!secciones.length) $('estado').textContent = url
+      ? 'Pulse el botón para ver el prospecto.'
+      : 'No he podido obtener el prospecto. Inténtelo de nuevo o pregunte en su farmacia.';
+  } catch (e) { fallo(e, mio); }
+}
+
+// Mismo principio activo, dosis y forma. Ante cualquier duda no se muestra nada.
+async function equivalentes(med) {
+  const mio = ++turno;
+  pantalla('Buscando…');
+  const volver = nuevo('button', '⬅ Volver a la medicina', 'tarjeta');
+  volver.onclick = () => abrir(med);
+  $('salida').append(volver);
+  const noSe = 'No puedo comprobarlo. Pregunte en su farmacia.';
+  try {
+    const id = encodeURIComponent(med.nregistro);
+    const [ficha, envases] = await Promise.all([pedir('medicamento?nregistro=' + id), pedir('presentaciones?nregistro=' + id)]);
+    if (mio !== turno) return;
+    const vmp = envases?.resultados?.find(x => x.dcp?.id)?.dcp.id;
+    const principio = ficha?.pactivos?.split(',')[0].trim();
+    const norma = t => (t ?? '').toLowerCase().replace(/\s/g, '');
+    const dosis = norma(ficha?.dosis), forma = ficha?.formaFarmaceuticaSimplificada?.id;
+    if (!vmp || !principio || !dosis || !forma) { $('estado').textContent = noSe; return; }
+    const datos = await pedir('medicamentos?vmp=' + encodeURIComponent(vmp) + '&practiv1=' + encodeURIComponent(principio));
+    if (mio !== turno) return;
+    // Segunda comprobación por si el servidor ignorase algún filtro.
+    const lista = (datos?.resultados ?? []).filter(x => x.nregistro !== med.nregistro && x.comerc !== false
+      && norma(x.dosis) === dosis && x.formaFarmaceuticaSimplificada?.id === forma);
+    if (!lista.length) { $('estado').textContent = 'No he encontrado otras. Pregunte en su farmacia.'; return; }
+    $('estado').textContent = '';
+    $('salida').append(nuevo('p', '⚠️ Llevan lo mismo que ' + med.nombre + '. NO tome dos a la vez. Pregunte en su farmacia antes de cambiar.', 'aviso'));
+    for (const otra of lista.slice(0, 30)) {
+      const b = nuevo('button', otra.nombre, 'tarjeta');
+      b.onclick = () => abrir(otra);
+      $('salida').append(b);
+    }
+  } catch (e) { fallo(e, mio); }
+}
+
+function pararCamara() {
+  const l = lector;
+  lector = null;
+  $('camara').hidden = true;
+  l?.stop().then(() => l.clear()).catch(() => {});
+}
+
+async function escanear() {
+  const mio = ++turno;
+  pantalla('Acerque el código de barras de la caja a la cámara.');
+  if (!window.Html5Qrcode) { $('estado').textContent = 'El escáner no ha cargado. Escriba el nombre.'; return; }
+  $('camara').hidden = false;
+  const l = new Html5Qrcode('camara', {formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.DATA_MATRIX], verbose: false});
+  try {
+    await l.start({facingMode: 'environment'}, {fps: 10}, codigo => {
+      if (lector !== l) return;
+      const cn = codigoNacional(codigo);
+      if (cn) buscar(cn);
+      else $('estado').textContent = 'Ese código no es de un medicamento. Pruebe con otro lado de la caja.';
+    });
+    // Si el usuario salió mientras se abría la cámara, se apaga.
+    if (mio === turno) lector = l; else l.stop().catch(() => {});
+  } catch (e) {
+    console.error(e);
+    if (mio === turno) { $('camara').hidden = true; $('estado').textContent = 'No puedo usar la cámara. Dé permiso o escriba el nombre.'; }
+  }
+}
+
+function escuchar() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) { mostrarEscribir(); $('estado').textContent = 'Este móvil no permite hablar aquí. Escriba el nombre.'; return; }
+  silencio();
+  turno++;
+  const r = new R();
+  r.lang = 'es-ES';
+  r.interimResults = true;
+  $('texto').value = '';
+  let oido = false;
+  const parar = () => { r.abort(); $('estado').textContent = ''; };
+  r.onresult = e => {
+    if (detener !== parar) return;
+    oido = true;
+    $('texto').value = Array.from(e.results, x => x[0].transcript).join('').replace(/[.,;]+$/, '');
+  };
+  let fallo = '';
+  // No se espera a que el navegador confirme: algunos no lo hacen.
+  const terminar = () => {
+    if (detener !== parar) return;
+    detener = null;
+    $('parar').hidden = true;
+    r.abort();
+    if (oido) buscar($('texto').value);
+    else if (fallo) mostrarEscribir();
+    if (!oido) $('estado').textContent = fallo
+      ? 'No puedo usar el micrófono (' + fallo + '). Escriba el nombre.'
+      : 'No le he oído. Pulse otra vez y hable despacio.';
+  };
+  r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') fallo = e.error; };
+  r.onend = terminar;
+  $('estado').textContent = '🎤 Le escucho…';
+  activo(parar, () => {
+    $('estado').textContent = 'Un momento…';
+    r.stop();                       // permite que llegue lo último dicho
+    setTimeout(terminar, 1500);
+  });
+  try { r.start(); } catch (e) { console.error(e); fallo = e.name; terminar(); }
+}
+
+function mostrarEscribir() { $('form').hidden = false; $('escribir').hidden = true; }
+$('escribir').onclick = () => { mostrarEscribir(); $('texto').focus(); };
+$('voz').onclick = escuchar;
+$('escanear').onclick = escanear;
+$('volver').onclick = inicio;
+$('form').onsubmit = e => { e.preventDefault(); buscar($('texto').value); };
 </script>
-</body></html>
+</body>
+</html>
